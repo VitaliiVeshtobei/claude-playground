@@ -6,13 +6,34 @@ export interface Character {
   image: string
 }
 
+export interface CharacterSearchResult {
+  // Up to 20 characters: the first page of results.
+  characters: Character[]
+  // All matches on the server, across all pages.
+  total: number
+}
+
 interface CharacterPage {
+  info: { count: number }
   results: Character[]
 }
 
-// The first page of /character holds 20 characters.
-export async function fetchCharacters(signal: AbortSignal): Promise<Character[]> {
-  const response = await fetch(API_URL, { signal })
+// The first page of /character holds up to 20 characters.
+// A non-empty name filters by name on the server.
+export async function fetchCharacters(
+  signal: AbortSignal,
+  name = '',
+): Promise<CharacterSearchResult> {
+  const trimmedName = name.trim()
+  const url = trimmedName
+    ? `${API_URL}?${new URLSearchParams({ name: trimmedName })}`
+    : API_URL
+  const response = await fetch(url, { signal })
+  // The API answers 404 when no character matches the name filter.
+  // Without a filter, a 404 is a real error.
+  if (response.status === 404 && trimmedName) {
+    return { characters: [], total: 0 }
+  }
   if (!response.ok) {
     // statusText is empty over HTTP/2, so add it only when present.
     const statusText = response.statusText ? ` ${response.statusText}` : ''
@@ -22,5 +43,9 @@ export async function fetchCharacters(signal: AbortSignal): Promise<Character[]>
   if (!Array.isArray(json?.results)) {
     throw new Error('Unexpected response: no results list')
   }
-  return json.results
+  const count = json.info?.count
+  return {
+    characters: json.results,
+    total: typeof count === 'number' ? count : json.results.length,
+  }
 }
