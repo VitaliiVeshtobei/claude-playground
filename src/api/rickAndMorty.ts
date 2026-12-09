@@ -45,9 +45,9 @@ export async function fetchCharacters(
     ? `${API_URL}?${new URLSearchParams({ name: trimmedName })}`
     : API_URL
   const response = await fetch(url, { signal })
-  // The API answers 404 when no character matches the name filter.
-  // Without a filter, a 404 is a real error.
-  if (response.status === 404 && trimmedName) {
+  // The API answers 404 with {"error":"There is nothing here"} when no
+  // character matches the name filter. Any other 404 is a real error.
+  if (response.status === 404 && trimmedName && (await isNothingFound(response))) {
     return { characters: [], total: 0 }
   }
   if (!response.ok) {
@@ -63,5 +63,17 @@ export async function fetchCharacters(
   return {
     characters: json.results,
     total: typeof count === 'number' ? count : json.results.length,
+  }
+}
+
+const NOTHING_FOUND = 'There is nothing here'
+
+// Reads a clone, so the original body stays readable for error handling.
+async function isNothingFound(response: Response): Promise<boolean> {
+  try {
+    const body = (await response.clone().json()) as { error?: unknown } | null
+    return body?.error === NOTHING_FOUND
+  } catch {
+    return false
   }
 }
