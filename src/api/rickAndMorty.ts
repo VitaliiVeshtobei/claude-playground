@@ -1,9 +1,25 @@
 const API_URL = 'https://rickandmortyapi.com/api/character'
 
+export interface CharacterPlace {
+  name: string
+  url: string
+}
+
 export interface Character {
   id: number
   name: string
+  status: string
+  species: string
+  type: string
+  gender: string
+  origin: CharacterPlace
+  location: CharacterPlace
   image: string
+  // URLs of the episodes the character appears in.
+  episode: string[]
+  url: string
+  // ISO date when the character was added to the API.
+  created: string
 }
 
 export interface CharacterSearchResult {

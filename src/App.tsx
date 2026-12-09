@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchCharacters, type Character } from './api/rickAndMorty'
 import { CharacterCard } from './components/CharacterCard'
+import { CharacterModal } from './components/CharacterModal'
 import { ThemeToggle } from './components/ThemeToggle'
 
 const SEARCH_DELAY_MS = 300
@@ -17,6 +18,8 @@ function App() {
   const [debouncedQuery, setDebouncedQuery] = useState('')
   // Bumped by the Retry button to run the same request again.
   const [attempt, setAttempt] = useState(0)
+  // The character shown in the details dialog.
+  const [selected, setSelected] = useState<Character | null>(null)
 
   useEffect(() => {
     // Trim here so that edge spaces do not start a new request.
@@ -108,10 +111,21 @@ function App() {
           )}
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {shown.characters.map((character) => (
-              <CharacterCard key={character.id} character={character} />
+              <CharacterCard
+                key={character.id}
+                character={character}
+                onSelect={setSelected}
+              />
             ))}
           </div>
         </div>
+      )}
+
+      {selected && (
+        <CharacterModal
+          character={selected}
+          onClose={() => setSelected(null)}
+        />
       )}
     </main>
   )
