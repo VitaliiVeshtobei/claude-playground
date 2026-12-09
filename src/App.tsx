@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { fetchCharacters, type Character } from './api/rickAndMorty'
 import { CharacterCard } from './components/CharacterCard'
+import { ThemeToggle } from './components/ThemeToggle'
 
 const SEARCH_DELAY_MS = 300
 
@@ -54,9 +55,12 @@ function App() {
 
   return (
     <main className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="mb-6 text-3xl font-semibold text-gray-900">
-        Characters — Rick and Morty
-      </h1>
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <h1 className="text-3xl font-semibold text-gray-900 dark:text-gray-100">
+          Characters — Rick and Morty
+        </h1>
+        <ThemeToggle />
+      </div>
 
       <input
         type="search"
@@ -64,23 +68,23 @@ function App() {
         onChange={(event) => setQuery(event.target.value)}
         aria-label="Search by name"
         placeholder="Search by name…"
-        className="mb-4 w-full max-w-md rounded-lg border border-gray-300 px-4 py-2 text-gray-900 focus:border-gray-500 focus:outline-none"
+        className="mb-4 w-full max-w-md rounded-lg border border-gray-300 bg-white px-4 py-2 text-gray-900 focus:border-gray-500 focus:outline-none dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-500 dark:focus:border-gray-400"
       />
 
       {isLoading && (
-        <div role="status" className="mb-4 flex items-center gap-3 text-gray-600">
-          <span className="size-6 animate-spin rounded-full border-4 border-gray-300 border-t-gray-700" />
+        <div role="status" className="mb-4 flex items-center gap-3 text-gray-600 dark:text-gray-300">
+          <span className="size-6 animate-spin rounded-full border-4 border-gray-300 border-t-gray-700 dark:border-gray-600 dark:border-t-gray-200" />
           Loading characters…
         </div>
       )}
 
       {!isLoading && result.status === 'error' && (
-        <div role="alert" className="flex items-center gap-4 text-red-700">
+        <div role="alert" className="flex items-center gap-4 text-red-700 dark:text-red-400">
           <p>Could not load characters. {result.message}</p>
           <button
             type="button"
             onClick={() => setAttempt((value) => value + 1)}
-            className="rounded-lg border border-red-300 px-3 py-1 hover:bg-red-50"
+            className="rounded-lg border border-red-300 px-3 py-1 hover:bg-red-50 dark:border-red-800 dark:hover:bg-red-950"
           >
             Retry
           </button>
@@ -88,7 +92,7 @@ function App() {
       )}
 
       {shown && shown.characters.length === 0 && !isLoading && (
-        <p className="text-gray-600">
+        <p className="text-gray-600 dark:text-gray-300">
           {shown.query
             ? `No characters found for "${shown.query}".`
             : 'No characters found.'}
@@ -98,7 +102,7 @@ function App() {
       {shown && shown.characters.length > 0 && (
         <div className={isLoading ? 'opacity-50 transition-opacity' : undefined}>
           {shown.total > shown.characters.length && (
-            <p className="mb-4 text-sm text-gray-600">
+            <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
               Showing {shown.characters.length} of {shown.total} characters.
             </p>
           )}
